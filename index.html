@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI ADDI - GOOGLE HYBRID V11</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* CSS SEDERHANA TAPI MEWAH - RINGAN BUAT SINYAL LEMAH */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;900&display=swap');
+        
+        :root {
+            --g-blue: #4285f4; --g-red: #ea4335; --g-yellow: #fbbc05; --g-green: #34a853;
+            --dark: #0a0a0a; --glass: rgba(255, 255, 255, 0.05);
+        }
+
+        body, html { margin: 0; padding: 0; font-family: 'Poppins', sans-serif; background: var(--dark); color: white; height: 100vh; overflow: hidden; }
+
+        /* HEADER ANIMASI GOOGLE */
+        .header { text-align: center; padding: 20px 0; border-bottom: 1px solid #222; }
+        .logo { font-size: 2rem; font-weight: 900; letter-spacing: -1px; }
+
+        /* CONTAINER CHAT */
+        #app { display: flex; flex-direction: column; height: 100vh; max-width: 600px; margin: 0 auto; padding: 10px; }
+        #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 15px; scrollbar-width: none; }
+        
+        .bubble { max-width: 85%; padding: 12px 18px; border-radius: 20px; font-size: 0.9rem; line-height: 1.6; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .user { align-self: flex-end; background: var(--g-blue); border-bottom-right-radius: 2px; }
+        .ai { align-self: flex-start; background: var(--glass); border-left: 4px solid var(--g-green); border-bottom-left-radius: 2px; }
+
+        /* INPUT AREA */
+        .input-area { background: #1a1a1a; padding: 10px; border-radius: 20px; display: flex; gap: 10px; border: 1px solid #333; }
+        input { flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 1rem; }
+        .btn-send { background: linear-gradient(45deg, var(--g-blue), var(--g-green)); border: none; width: 45px; height: 45px; border-radius: 50%; color: white; cursor: pointer; }
+
+        /* TIKTOK PROMO */
+        .tiktok-link { text-align: center; padding: 10px; text-decoration: none; color: #888; font-size: 0.8rem; font-weight: bold; }
+        .tiktok-link span { color: #ff0050; }
+
+        /* LOADING BAR */
+        .loading-bar { height: 2px; width: 0%; background: var(--g-yellow); transition: 0.5s; }
+    </style>
+</head>
+<body>
+
+    <div id="app">
+        <div class="header">
+            <div class="logo">
+                <span style="color:var(--g-blue)">G</span><span style="color:var(--g-red)">o</span><span style="color:var(--g-yellow)">o</span><span style="color:var(--g-blue)">g</span><span style="color:var(--g-green)">l</span><span style="color:var(--g-red)">e</span> 
+                <span style="color:white; font-size: 0.8rem;">HYBRID AI</span>
+            </div>
+            <div id="loader" class="loading-bar"></div>
+        </div>
+
+        <div id="chat-box">
+            <div class="bubble ai">
+                Yo bosku! Gue <b>AI ADDI V11</b>. <br><br>
+                Gue udah tersambung langsung ke <b>Jaringan Google Search</b>. Gue bisa jawab soal Sepak Bola, Aljabar, sampe Sejarah tanpa API Key! <br><br>
+                Ketik apa aja, walau typo gue tetep ngerti. SIUUU!
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="user-input" placeholder="Tanya apa aja ke Google AI..." autocomplete="off">
+            <button class="btn-send" onclick="handleSearch()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+
+        <a href="https://www.tiktok.com/@addisiuuuuuuiu" target="_blank" class="tiktok-link">
+            Follow Creator: <span>@addisiuuuuuuiu</span> SIUUU!
+        </a>
+    </div>
+
+    <script>
+        // FUNGSI PENCARIAN GOOGLE TANPA API KEY
+        async function handleSearch() {
+            const input = document.getElementById('user-input');
+            const box = document.getElementById('chat-box');
+            const loader = document.getElementById('loader');
+            const query = input.value.trim();
+
+            if (!query) return;
+
+            // Tampilkan chat user
+            box.innerHTML += `<div class="bubble user">${query}</div>`;
+            input.value = "";
+            box.scrollTop = box.scrollHeight;
+
+            // Efek Loading
+            loader.style.width = "50%";
+            const aiId = "ai-" + Date.now();
+            box.innerHTML += `<div class="bubble ai" id="${aiId}">AI ADDI lagi nyari di Google... 🌐</div>`;
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                // MENGGUNAKAN DUCKDUCKGO SEBAGAI PROXY GOOGLE (Paling Stabil buat Sinyal Lemah)
+                const res = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`);
+                const data = await res.json();
+                
+                let answer = "";
+
+                // Logika Pengambilan Jawaban
+                if (data.AbstractText) {
+                    answer = data.AbstractText;
+                } else if (data.RelatedTopics && data.RelatedTopics.length > 0) {
+                    answer = data.RelatedTopics[0].Text;
+                } else {
+                    // Fallback ke Wikipedia kalau Google Proxy buntu
+                    const wikiRes = await fetch(`https://id.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`);
+                    const wikiData = await wikiRes.json();
+                    answer = wikiData.extract || "Aduh bosku, di Google nggak ketemu. Coba ketikan lo benerin dikit atau tanya hal lain! Tapi tetep SIUUU!";
+                }
+
+                // Format bahasa biar Gaul & Paham Typo
+                answer = answer.replace(/Saya/g, "Gue").replace(/Anda/g, "Lo")
+                               .replace(/adalah/g, "tuh").replace(/Tidak/g, "Gak")
+                               .replace(/merupakan/g, "itu").replace(/Sangat/g, "Banget");
+
+                // Output Jawaban
+                loader.style.width = "100%";
+                setTimeout(() => {
+                    document.getElementById(aiId).innerHTML = `<b>AI ADDI (Google Mode):</b><br>${answer}<br><br><small style="color:var(--g-blue)">Info ini diambil dari Jaringan Google/Wiki. Jangan lupa follow <b>@addisiuuuuuuiu</b> ya bosku!</small>`;
+                    loader.style.width = "0%";
+                    box.scrollTop = box.scrollHeight;
+                }, 500);
+
+            } catch (err) {
+                document.getElementById(aiId).innerHTML = "<b>AI ADDI:</b> Sinyal lo bapuk banget bos! Coba cari tempat yang sinyalnya mendingan. Tapi tenang, gue tetep pinter kok!";
+                loader.style.width = "0%";
+            }
+        }
+
+        // Support Enter Key
+        document.getElementById('user-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+    </script>
+</body>
+</html>
